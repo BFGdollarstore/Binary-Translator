@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Translator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0b0f19;
+            color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 850px;
+            background-color: #111827;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            border: 1px solid #1f2937;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #38bdf8;
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+
+        /* Main Category Tabs */
+        .tabs-menu {
+            display: flex;
+            justify-content: space-between;
+            background-color: #030712;
+            padding: 6px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 1px solid #1f2937;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #9ca3af;
+            padding: 14px 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+        }
+
+        .tab-btn:hover {
+            color: #f3f4f6;
+            background-color: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active[data-target="all"] { background-color: #38bdf8; color: #030712; }
+        .tab-btn.active[data-target="words"] { background-color: #4ade80; color: #030712; }
+        .tab-btn.active[data-target="numbers"] { background-color: #facc15; color: #030712; }
+        .tab-btn.active[data-target="characters"] { background-color: #f87171; color: #030712; }
+
+        /* Inside the Tab content rules */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .inner-toggle {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .direction-label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .radio-btn {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            color: #f1f5f9;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .panel-all .radio-btn.active { background-color: #38bdf8; color: #030712; border-color: #38bdf8; }
+        .panel-words .radio-btn.active { background-color: #4ade80; color: #030712; border-color: #4ade80; }
+        .panel-numbers .radio-btn.active { background-color: #facc15; color: #030712; border-color: #facc15; }
+        .panel-characters .radio-btn.active { background-color: #f87171; color: #030712; border-color: #f87171; }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 140px;
+            background-color: #030712;
+            border: 2px solid #374151;
+            border-radius: 8px;
+            color: #f9fafb;
+            padding: 15px;
+            font-size: 1.1rem;
+            resize: vertical;
+            outline: none;
+        }
+
+        .panel-all textarea:focus { border-color: #38bdf8; }
+        .panel-words textarea:focus { border-color: #4ade80; }
+        .panel-numbers textarea:focus { border-color: #facc15; }
+        .panel-characters textarea:focus { border-color: #f87171; }
+
+        .output-box {
+            background-color: #1f2937;
+            border: 1px solid #374151;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .output-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #9ca3af;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .output-content {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: #030712;
+            padding: 12px;
+            border-radius: 6px;
+            min-height: 80px;
+            word-break: break-all;
+            line-height: 1.6;
+            font-size: 1.05rem;
+        }
+
+        .placeholder {
+            color: #4b5563;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Binary Translator</h1>
+
+    <div class="tabs-menu">
+        <button class="tab-btn active" data-target="all" onclick="switchTab('all')">All</button>
+        <button class="tab-btn" data-target="words" onclick="switchTab('words')">Words</button>
+        <button class="tab-btn" data-target="numbers" onclick="switchTab('numbers')">Numbers</button>
+        <button class="tab-btn" data-target="characters" onclick="switchTab('characters')">Characters</button>
+    </div>
+
+    <div id="panel-all" class="tab-panel active panel-all">
+        <div class="input-group">
+            <span class="direction-label">All-in-One Mode</span>
+            <div class="inner-toggle">
+                <button class="radio-btn active" id="all-dir-tobin" onclick="setDirection('all', 'toBinary')">Text to Binary</button>
+                <button class="radio-btn" id="all-dir-totext" onclick="setDirection('all', 'toText')">Binary to Text</button>
+            </div>
+            <textarea id="all-input" placeholder="Type absolutely anything here (Letters, Words, Numbers, Characters mixed)..." oninput="runTranslation('all')"></textarea>
+        </div>
+        <div class="output-box">
+            <div class="output-title">Result</div>
+            <div id="all-output" class="output-content placeholder">Translation updates instantly...</div>
+        </div>
+    </div>
+
+    <div id="panel-words" class="tab-panel panel-words">
+        <div class="input-group">
+            <span class="direction-label">Words Mode</span>
+            <div class="inner-toggle">
+                <button class="radio-btn active" id="words-dir-tobin" onclick="setDirection('words', 'toBinary')">Text to Binary</button>
+                <button class="radio-btn" id="words-dir-totext" onclick="setDirection('words', 'toText')">Binary to Text</button>
+            </div>
+            <textarea id="words-input" placeholder="Type letters, whole words, or sentences (CAPS & lowercase) here..." oninput="runTranslation('words')"></textarea>
+        </div>
+        <div class="output-box">
+            <div class="output-title">Result</div>
+            <div id="words-output" class="output-content placeholder">Translation updates instantly...</div>
+        </div>
+    </div>
+
+    <div id="panel-numbers" class="tab-panel panel-numbers">
+        <div class="input-group">
+            <span class="direction-label">Numbers Mode</span>
+            <div class="inner-toggle">
+                <button class="radio-btn active" id="numbers-dir-tobin" onclick="setDirection('numbers', 'toBinary')">Text to Binary</button>
+                <button class="radio-btn" id="numbers-dir-totext" onclick="setDirection('numbers', 'toText')">Binary to Text</button>
+            </div>
+            <textarea id="numbers-input" placeholder="Type individual numbers or combined number groups (0-9) here..." oninput="runTranslation('numbers')"></textarea>
+        </div>
+        <div class="output-box">
+            <div class="output-title">Result</div>
+            <div id="numbers-output" class="output-content placeholder">Translation updates instantly...</div>
+        </div>
+    </div>
+
+    <div id="panel-characters" class="tab-panel panel-characters">
+        <div class="input-group">
+            <span class="direction-label">Characters Mode</span>
+            <div class="inner-toggle">
+                <button class="radio-btn active" id="characters-dir-tobin" onclick="setDirection('characters', 'toBinary')">Text to Binary</button>
+                <button class="radio-btn" id="characters-dir-totext" onclick="setDirection('characters', 'toText')">Binary to Text</button>
+            </div>
+            <textarea id="characters-input" placeholder="Type symbols and special characters (!, @, #, $, [, ], etc.) here..." oninput="runTranslation('characters')"></textarea>
+        </div>
+        <div class="output-box">
+            <div class="output-title">Result</div>
+            <div id="characters-output" class="output-content placeholder">Translation updates instantly...</div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    // State management tracking translation directions individually for each tab
+    const states = {
+        all: { direction: 'toBinary' },
+        words: { direction: 'toBinary' },
+        numbers: { direction: 'toBinary' },
+        characters: { direction: 'toBinary' }
+    };
+
+    function switchTab(targetTab) {
+        // Toggle tab active styles
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-target') === targetTab);
+        });
+
+        // Toggle panel visibility
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+            panel.classList.toggle('active', panel.id === `panel-${targetTab}`);
+        });
+    }
+
+    function setDirection(tab, direction) {
+        states[tab].direction = direction;
+        
+        // Handle inner toggle appearance
+        document.getElementById(`${tab}-dir-tobin`).classList.toggle('active', direction === 'toBinary');
+        document.getElementById(`${tab}-dir-totext`).classList.toggle('active', direction === 'toText');
+
+        // Adjust text entry placeholders based on selected mode
+        const inputField = document.getElementById(`${tab}-input`);
+        inputField.value = '';
+        
+        if (direction === 'toBinary') {
+            if (tab === 'all') inputField.placeholder = "Type absolutely anything here (Letters, Words, Numbers, Characters mixed)...";
+            if (tab === 'words') inputField.placeholder = "Type letters, whole words, or sentences (CAPS & lowercase) here...";
+            if (tab === 'numbers') inputField.placeholder = "Type individual numbers or combined number groups (0-9) here...";
+            if (tab === 'characters') inputField.placeholder = "Type symbols and special characters (!, @, #, $, [, ], etc.) here...";
+        } else {
+            inputField.placeholder = "Enter space-separated binary bits (e.g., 01000001 01000010)...";
+        }
+
+        const outField = document.getElementById(`${tab}-output`);
+        outField.innerText = "Translation updates instantly...";
+        outField.classList.add('placeholder');
+    }
+
+    function charToBin(char) {
+        return char.charCodeAt(0).toString(2).padStart(8, '0');
+    }
+
+    function runTranslation(tab) {
+        const inputVal = document.getElementById(`${tab}-input`).value;
+        const outField = document.getElementById(`${tab}-output`);
+        const currentDir = states[tab].direction;
+
+        if (!inputVal.trim()) {
+            outField.innerText = "Translation updates instantly...";
+            outField.classList.add('placeholder');
+            return;
+        }
+
+        if (currentDir === 'toBinary') {
+            let compiledBinary = [];
+            
+            for (let char of inputVal) {
+                // Keep relevant inputs per tab rules
+                if (tab === 'words' && !/[a-zA-Z\s]/.test(char)) continue; 
+                if (tab === 'numbers' && !/[0-9\s]/.test(char)) continue;  
+                if (tab === 'characters' && /[a-zA-Z0-9]/.test(char)) continue; 
+                // 'all' tab does not possess a filter—all input characters are allowed
+
+                compiledBinary.push(charToBin(char));
+            }
+
+            if (compiledBinary.length === 0) {
+                outField.innerText = "No matching key types detected for this category configuration.";
+                outField.classList.add('placeholder');
+            } else {
+                outField.innerText = compiledBinary.join(' ');
+                outField.classList.remove('placeholder');
+            }
+
+        } else {
+            // Binary To Text sequence handling logic
+            const chunks = inputVal.trim().split(/\s+/);
+            let resultString = "";
+            let brokenStr = false;
+
+            for (let chunk of chunks) {
+                if (/^[01]+$/.test(chunk)) {
+                    let character = String.fromCharCode(parseInt(chunk, 2));
+                    
+                    // Filter matching configurations for system enforcement
+                    if (tab === 'words' && !/[a-zA-Z\s]/.test(character)) continue;
+                    if (tab === 'numbers' && !/[0-9\s]/.test(character)) continue;
+                    if (tab === 'characters' && /[a-zA-Z0-9]/.test(character)) continue;
+                    // 'all' tab bypasses character restriction validation
+
+                    resultString += character;
+                } else {
+                    brokenStr = true;
+                    break;
+                }
+            }
+
+            if (brokenStr) {
+                outField.innerText = "Error: Input format invalid. Enter valid 0s and 1s only.";
+                outField.classList.add('placeholder');
+            } else if (!resultString) {
+                outField.innerText = "Decoded values do not match this panel's filter system settings.";
+                outField.classList.add('placeholder');
+            } else {
+                outField.innerText = resultString;
+                outField.classList.remove('placeholder');
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
